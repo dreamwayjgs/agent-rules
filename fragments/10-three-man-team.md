@@ -56,6 +56,23 @@ caveman v3부터 강도 레벨(lite·full·ultra)이 없고 `caveman`·`ultracav
 
 caveman은 응답을 줄이고 Ponytail은 필요한 구현만 남긴다. 필수 검증·보안·접근성·오류 처리는 줄이지 않는다. Karpathy는 역할 파일의 karpathy 블록으로 적용되며 별도 스킬 로드는 하지 않는다.
 
+### 작업 스킬 (필요할 때만 로드)
+
+토큰 최적화 스킬과 달리 Session Start에서 로드하지 않는다. 앨리스가 brief에 "이 Step에서 로드할 스킬"로 이름을 적었거나, 아래 조건에 해당할 때만 `~/.agents/skills/<name>/SKILL.md`를 읽는다. 스킬이 없으면 건너뛰고 보고에 한 줄 남긴다.
+
+| 스킬 | 누가 | 언제 |
+|---|---|---|
+| `create-verification-skill`, `maintain-verification-skill` | 밥 (앨리스 발주) | 프로젝트에 앱을 띄워 검증하는 스킬을 만들거나 손볼 때 |
+| `correct` | 밥 (앨리스 발주) | 같은 실수가 반복되는 repo를 정리할 때. 규칙 표는 `PROJECT.md`가 아니라 자동 로드되지 않는 파일에 둔다 |
+| `refactoring` | 밥 | brief가 리팩토링·정리 Step이라고 할 때 |
+| `tdd` | 밥 | 버그에 값싼 로컬 테스트 경로가 뻔히 있을 때 |
+| `show-me-your-work` | 밥 | headless 실행, 또는 brief가 결정 기록을 요구할 때 |
+| `blast-radius` | 리처드·로저 | 계약·공유 값·외부 입력을 건드리는 변경 |
+| `principle-test-behavior-not-implementation` | 밥, 리처드·로저 | 테스트를 쓰거나 테스트 품질을 판정할 때 |
+| `why` | 앨리스 | 이상해 보이는 코드를 지우거나 바꾸기 전에 이유를 기록에서 찾을 때 |
+| `principle-attack-the-premise` | 앨리스 | 같은 발견에 대한 수정이 두 번 실패했을 때, 세 번째 수정 전에 |
+| 그 밖의 `principle-*` | brief가 지정한 역할 | brief가 이름을 적었을 때만 |
+
 **사용자가 세팅 시 특정 옵티마이저 지정한 경우:**
 그 프로젝트의 `PROJECT.md`에 역할별 스킬 로드 지시를 적는다 (이 표보다 우선). router와 역할 파일에는 넣지 않는다.
 

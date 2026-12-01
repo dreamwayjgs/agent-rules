@@ -7,7 +7,7 @@ trap 'rm -rf "$ROOT"' EXIT
 mkdir -p "$ROOT/dev-base/settings" "$ROOT/dev-base/three-man-team/templates"
 touch "$ROOT/dev-base/repos.txt"
 cp "$REPO/build-claude-md.sh" "$REPO/agent-skills.txt" "$ROOT/dev-base/settings/"
-cp -R "$REPO/fragments" "$REPO/templates" "$ROOT/dev-base/settings/"
+cp -R "$REPO/fragments" "$REPO/templates" "$REPO/skills" "$ROOT/dev-base/settings/"
 git -C "$ROOT/dev-base/three-man-team" init -q
 git -C "$ROOT/dev-base/three-man-team" -c user.name=Test -c user.email=test@example.invalid commit -q --allow-empty -m fixture
 npx() { return 0; }
@@ -39,6 +39,7 @@ for name in default all both claude personal crush omp opencode; do
     fi
   done
   [[ -f "$ROOT/$name/.config/agent-rules/three-man-team/SOURCE" ]]
+  [[ -x "$ROOT/$name/.agents/skills/show-me-your-work/scripts/log.sh" && ! -e "$ROOT/$name/.agents/skills/NOTICE.md" ]]
   echo "PASS: $name"
 done
 mkdir -p "$ROOT/both/.config/crush"

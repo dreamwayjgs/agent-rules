@@ -16,6 +16,7 @@
 | `build-claude-md.sh` | fragments를 이어붙여 네 harness global rules에 씀(기본: PATH에 있는 harness만, 건너뛴 것은 출력. `--targets`로 지정) + Claude 플러그인 스킬을 `~/.agents/skills/`로 복사 |
 | `build-rules.ps1` | `pwsh` 7용 동일 생성기 (Windows PowerShell 5 미지원). UTF-8 without BOM 출력 |
 | `agent-skills.txt` | build가 `~/.agents/skills`에 설치하는 스킬 매니페스트 (repo·고정 ref·스킬 이름). Claude 플러그인 버전과 맞춰 둔다 |
+| `skills/` | 이 repo에 둔 로컬 스킬. build가 `~/.agents/skills/<name>/`으로 복사한다 (`pstacked` 브랜치: pstack에서 다시 쓴 스킬, 출처는 `skills/NOTICE.md`) |
 | `opencode.json.example` | OpenCode V1 global config 참고본. Ponytail npm plugin. 실제 파일명은 `opencode.json`/`opencode.jsonc` |
 | `opencode.v2.json.example` | OpenCode V2 global config 참고본. 로컬 플러그인 폴더(`./plugins/caveman`, `./plugins/ponytail`) 지정 |
 | `opencode-plugins/ponytail-v2/` | ponytail OpenCode V2 임시 패치 (upstream V2 지원까지만 유지, 철수 조건은 내부 README). `index.js` + 설치·확인 절차 |

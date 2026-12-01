@@ -110,3 +110,15 @@ while read -r repo ref names; do
   fi
   echo "installed $repo@$ref: $names"
 done < "$REPO/agent-skills.txt"
+
+# Local skills (this repo's skills/<name>/) -> ~/.agents/skills/<name>, replacing any
+# earlier copy. Adapted texts kept in this repo; provenance in skills/NOTICE.md.
+if [[ -d "$REPO/skills" ]]; then
+  mkdir -p "$HOME/.agents/skills"
+  for d in "$REPO"/skills/*/; do
+    n="$(basename "$d")"
+    rm -rf "$HOME/.agents/skills/$n"
+    cp -R "$d" "$HOME/.agents/skills/$n"
+    echo "copied local skill $n"
+  done
+fi
