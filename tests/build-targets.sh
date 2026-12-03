@@ -12,6 +12,12 @@ git -C "$ROOT/dev-base/three-man-team" init -q
 git -C "$ROOT/dev-base/three-man-team" -c user.name=Test -c user.email=test@example.invalid commit -q --allow-empty -m fixture
 npx() { return 0; }
 export -f npx
+# The default-target case writes for every harness CLI on PATH. Stub all four so the
+# result does not depend on what this machine has installed.
+for t in claude crush omp opencode; do
+  eval "$t() { return 0; }"
+  export -f "$t"
+done
 BUILD="$ROOT/dev-base/settings/build-claude-md.sh"
 paths=(.claude/CLAUDE.md .claude-personal/CLAUDE.md .config/opencode/AGENTS.md .omp/agent/AGENTS.md .config/crush/CRUSH.md)
 

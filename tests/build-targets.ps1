@@ -9,6 +9,12 @@ function Assert([bool]$Condition, [string]$Message) {
   if (-not $Condition) { throw $Message }
 }
 
+# The default-target case writes for every harness CLI on PATH. Stub all four so the
+# result does not depend on what this machine has installed.
+$harnesses = 'claude', 'crush', 'omp', 'opencode'
+$stubbed = @($harnesses | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) })
+foreach ($t in $stubbed) { Set-Item -Path "function:global:$t" -Value { } }
+
 try {
   $cases = @(
     @{ Name = 'default'; Args = @{}; Expected = $paths[0, 2, 3, 4] },
@@ -66,5 +72,6 @@ try {
   }
   Write-Output 'PASS: invalid arguments fail before writing'
 } finally {
+  foreach ($t in $stubbed) { Remove-Item -Path "function:global:$t" -ErrorAction SilentlyContinue }
   if (Test-Path $root) { Remove-Item $root -Recurse -Force }
 }
