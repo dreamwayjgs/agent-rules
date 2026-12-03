@@ -10,9 +10,10 @@ param(
   [ValidatePattern('^[^/\\]+$')]
   [ValidateScript({ $_ -notin '.', '..' })]
   [string]$ClaudeDir = '.claude',
-  # Rule files and templates go under -TargetHome. Agent skills are installed by the
-  # `skills` CLI, which only targets the real $HOME; when -TargetHome differs the
-  # skills step is skipped and reported, so an isolated run never touches $HOME.
+  # Rule files, templates and this repo's local skills go under -TargetHome. Manifest
+  # skills are installed by the `skills` CLI, which only targets the real $HOME; when
+  # -TargetHome differs that step is skipped and reported, so an isolated run never
+  # touches $HOME.
   [string]$TargetHome = $HOME
 )
 
@@ -108,5 +109,20 @@ if ($isolated) {
     $log = & npx -y $skillsCli add "https://github.com/$source/tree/$ref" -g -a pi @skillArgs -y 2>&1
     if ($LASTEXITCODE -ne 0) { $log | Write-Host; throw "skills add failed for $source@$ref" }
     "installed $source@${ref}: $($names -join ' ')"
+  }
+}
+
+# Local skills (this repo's skills/<name>/) -> ~/.agents/skills/<name>, replacing any
+# earlier copy. Adapted texts kept in this repo; provenance in skills/NOTICE.md.
+# A plain copy, so it also runs under -TargetHome (the skills CLI step above does not).
+$localSkills = Join-Path $repo 'skills'
+if (Test-Path -LiteralPath $localSkills) {
+  $skillsOut = Join-Path $TargetHome '.agents/skills'
+  New-Item -ItemType Directory -Path $skillsOut -Force | Out-Null
+  foreach ($d in Get-ChildItem -LiteralPath $localSkills -Directory) {
+    $dest = Join-Path $skillsOut $d.Name
+    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+    Copy-Item -LiteralPath $d.FullName -Destination $dest -Recurse
+    "copied local skill $($d.Name)"
   }
 }

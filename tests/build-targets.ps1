@@ -1,5 +1,5 @@
 #Requires -Version 7
-# Isolated rule generation only; no harness CLI or skill installation is run.
+# Isolated rule generation only; no harness CLI or skills CLI installation is run.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $root = Join-Path ([System.IO.Path]::GetTempPath()) "build-targets-$([guid]::NewGuid())"
@@ -36,7 +36,10 @@ try {
     foreach ($rel in @('project-rules.md', '.claudeignore', 'three-man-team/SOURCE', 'three-man-team/templates/project-folder/ROGER.md')) {
       Assert (Test-Path (Join-Path "$homeDir/.config/agent-rules" $rel)) "missing shared output: $rel"
     }
-    Assert (-not (Test-Path "$homeDir/.agents")) 'isolated build installed skills'
+    # Isolated runs skip the skills CLI but still copy this repo's local skills.
+    Assert (-not (Test-Path "$homeDir/.agents/skills/caveman")) 'isolated build installed manifest skills'
+    Assert (Test-Path "$homeDir/.agents/skills/show-me-your-work/scripts/log.sh") 'missing local skill'
+    Assert (-not (Test-Path "$homeDir/.agents/skills/NOTICE.md")) 'copied a non-skill file'
     Write-Output "PASS: $($case.Name)"
   }
 
