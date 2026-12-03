@@ -15,7 +15,7 @@
 - Open items that outlive a Step go to the repo's issue tracker (gh/glab); without one, to `local-issues/NNN-slug.md` at the root (close by deleting the file in a commit).
 - If `manifest.md` says `visibility: public`, `handoff/` is a separate private repo cloned there and git-ignored here; internal issues go to that repo, not the public tracker.
 - Bob runs tests on final post-review-fix state and records commands and results in `handoff/BUILD-LOG.md` and `handoff/REVIEW-REQUEST.md`.
-- Richard and Roger do not run tests unless Alice or the Project Owner explicitly directs it. They review code and Bob's recorded results.
+- Richard and Roger review code and Bob's recorded commands and results. They do not run tests or proof scripts; if evidence is missing, request the smallest check that would settle the finding for Bob to run.
 - Alice confirms reported green state still matches commit state at deploy gate. If code changed after Bob's report, Alice runs tests once.
 
 ## Operator
