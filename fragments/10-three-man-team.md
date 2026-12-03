@@ -8,7 +8,7 @@
 ### 테스트 검증 정책
 
 - **밥**: 구현·수정 턴은 fast checks. full suite는 첫 리뷰 제출 시 1회, `Ready for Builder: YES` 후 최종(리뷰 수정 반영) 상태의 fingerprint가 마지막 green full run과 다를 때만 1회 더. brief가 다른 정책을 정하면 그것을 따른다. 결과와 test fingerprint(handoff 제외 작업 트리의 tree hash, untracked 포함 — 명령은 BUILDER.md. "repo root"는 코드 repo 루트이며 umbrella 루트가 아니다)를 handoff/BUILD-LOG.md·REVIEW-REQUEST.md에 고지.
-- **리처드·로저**: 코드와 밥이 기록한 명령·결과를 검토한다. 증거가 모자라면 발견을 판정할 최소 검증을 REVIEW-FEEDBACK.md에 적고 밥이 실행한다. 리뷰어는 테스트·증명 스크립트를 실행하거나 제품 코드를 고치지 않는다.
+- **리처드·로저**: 코드와 밥의 결과만으로 구체적인 발견을 판정할 수 없으면 역할 파일 `## Tests`에 따라 짧은 로컬 테스트 하나나 격리된 증명 스크립트를 실행할 수 있다. 질문·명령·출력·판정을 REVIEW-FEEDBACK.md에 남긴다. 전체 suite와 제품 코드 수정은 밥이 맡는다. 턴이 실행을 금지하거나 작은 검증으로 부족하면 미확인으로 표시하고 밥에게 요청한다.
 - **앨리스**: deploy gate에서 현재 test fingerprint를 밥의 최종 green full suite와 비교. 일치하면 fingerprint만 기록, 고지 후 코드 변경이 있으면 그때만 1회 재실행.
 
 이 정책은 포크 템플릿의 REVIEWER.md·ROGER.md `## Tests` 절, BUILDER.md, ARCHITECT.md brief·deploy gate에 반영돼 있다.

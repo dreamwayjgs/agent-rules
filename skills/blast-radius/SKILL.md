@@ -28,7 +28,7 @@ Level 4 is usually one small script that imports the same code the app ships and
 2. **Find the one fact it is safe because of.** Most changes that look risky are safe because of a single fact. If it holds, most risky cases clear at once. Spend your time here, not on a long list of maybes.
 3. **Look where grep stops.** The source of the library you call, at its pinned version. When things run. The JSON an API returns, a DB column, a wire format, another program reading the same bytes, a feature flag, code three hops downstream, anything that takes outside input.
 4. **Be honest about each risk.** A real chance and a real cost. Keep what you confirmed; list what you checked and cleared separately. A search that finds nothing is an answer. Never invent a caller or an API.
-5. **Prove the one fact.** Bob runs the smallest check and records its command and output. Reviewers cite that evidence; if it is missing, request that check in REVIEW-FEEDBACK instead of running it.
+5. **Prove the one fact.** Use recorded evidence first. If a cheap local check would confirm or clear a finding, follow your role's Tests policy and the current turn's permissions. Record the command and output, or mark the fact unproven and name the check Bob should run.
 
 ## What goes into REVIEW-FEEDBACK
 
