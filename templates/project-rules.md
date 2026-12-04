@@ -11,11 +11,11 @@
 - Role files (`ARCHITECT.md`, `BUILDER.md`, `REVIEWER.md`, `ROGER.md`) and this router are generated from templates. Do not edit them in a project; put project rules in `PROJECT.md`. Sync overwrites them.
 - Handoff files overwrite each step except `handoff/BUILD-LOG.md`, which is append-only.
 - `handoff/` is tracked and committed at the deploy gate; git history is its archive. No archive copies (`*.archive.md`, `archive/`, `.bak`).
-- Step evidence (small text) goes in `handoff/evidence/<step>/`. Large or disposable output goes in `.scratch/` (git-ignored, disposable, may be deleted after 30 days), never under `handoff/`. Tracked files must not depend on `.scratch`.
+- Step evidence (small text) goes in `handoff/evidence/<step>/`. Large or disposable output goes in the git-ignored `.scratch/` beside the role files (in an umbrella layout, at the umbrella root, not inside a nested code repo), never under `handoff/`. Its contents may be deleted after 30 days. Tracked files must not depend on `.scratch`.
 - Open items that outlive a Step go to the repo's issue tracker (gh/glab); without one, to `local-issues/NNN-slug.md` at the root (close by deleting the file in a commit).
 - If `manifest.md` says `visibility: public`, `handoff/` is a separate private repo cloned there and git-ignored here; internal issues go to that repo, not the public tracker.
 - Bob runs tests on final post-review-fix state and records commands and results in `handoff/BUILD-LOG.md` and `handoff/REVIEW-REQUEST.md`.
-- Richard and Roger review code and Bob's recorded commands and results. Follow the reviewer role's Tests section for a minimal local check that would settle a specific finding. When the turn forbids test execution, request the check from Bob instead.
+- Richard and Roger review code and Bob's recorded results. Follow the reviewer's `## Tests` policy for a minimal local check if a specific finding remains undecided. Do not rerun the full suite.
 - Alice confirms reported green state still matches commit state at deploy gate. If code changed after Bob's report, Alice runs tests once.
 
 ## Operator
