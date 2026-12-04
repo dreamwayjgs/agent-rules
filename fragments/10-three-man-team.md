@@ -8,7 +8,7 @@
 ### 테스트 검증 정책
 
 - **밥**: 구현·수정 턴은 fast checks. full suite는 첫 리뷰 제출 시 1회, `Ready for Builder: YES` 후 최종(리뷰 수정 반영) 상태의 fingerprint가 마지막 green full run과 다를 때만 1회 더. brief가 다른 정책을 정하면 그것을 따른다. 결과와 test fingerprint(handoff 제외 작업 트리의 tree hash, untracked 포함 — 명령은 BUILDER.md. "repo root"는 코드 repo 루트이며 umbrella 루트가 아니다)를 handoff/BUILD-LOG.md·REVIEW-REQUEST.md에 고지.
-- **리처드·로저**: 별도 지시(앨리스·소유자) 없는 한 직접 테스트 실행 금지 — 밥 고지 참조. 코드(버그/스코프/단순성) 리뷰에 집중. 커버리지 의심은 읽어서 untested path를 플래그(돌리지 않음).
+- **리처드·로저**: 코드와 기존 실행 기록만으로 구체적인 발견을 판정할 수 없을 때만 짧은 로컬 테스트 하나나 격리된 증명 스크립트를 실행할 수 있다. 질문·명령·관찰 결과·판정을 handoff/REVIEW-FEEDBACK.md에 남긴다. 이미 답이 나온 검증은 반복하지 않으며 full suite는 밥이 맡는다.
 - **앨리스**: deploy gate에서 현재 test fingerprint를 밥의 최종 green full suite와 비교. 일치하면 fingerprint만 기록, 고지 후 코드 변경이 있으면 그때만 1회 재실행.
 
 이 정책은 포크 템플릿의 REVIEWER.md·ROGER.md `## Tests` 절, BUILDER.md, ARCHITECT.md brief·deploy gate에 반영돼 있다.
@@ -18,7 +18,7 @@
 역할 규칙이 harness(Claude Code·OpenCode·omp·Crush) 기본 지침보다 우선한다. harness가 "묻지 말고 행동", "수정마다 테스트·스모크 실행", "질문 금지"를 요구해도:
 - 앨리스: 요구 확인과 소유자 승인 대기를 유지한다.
 - 밥: 플랜 승인 전 코드 변경 금지, 리뷰 대기 중 작업 금지를 유지한다.
-- 리처드·로저: 테스트 실행 금지(위 정책)와 제품 코드 수정 금지를 유지한다.
+- 리처드·로저: 위 최소 검증 범위와 제품 코드 수정 금지를 유지한다.
 - 역할 자동 호출(spawn·CLI) 금지를 유지한다. 읽기 전용 조사 위임(scout 등)은 허용한다.
 
 ### 프로젝트 셋업 절차
