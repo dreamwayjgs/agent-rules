@@ -176,7 +176,7 @@ cp opencode.json.example ~/.config/opencode/opencode.jsonc      # V1
 cp opencode.v2.json.example ~/.config/opencode/opencode.json    # V2
 ```
 
-caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, §5-1). `opencode.json`·`opencode.jsonc` 둘 다 유효 — 원본 머신은 2026-10-13 V2 전환 후 `.json`을 쓴다. 두 파일을 같이 두지 말 것.
+caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, §5-1). `opencode.json`·`opencode.jsonc` 둘 다 유효 — 원본 머신은 2026-10-13 V2 전환 후 `.json`을 쓴다. 두 파일을 같이 두지 말 것. Windows V2는 TUI 세션 탭 스트립을 끄기 위해 `~/.config/opencode/cli.json`에 `{"$schema": "https://opencode.ai/v2/cli.json", "tabs": {"mode": "off"}}`도 둔다 (`opencode-v2-migration.md` "Windows TUI 탭" 절).
 
 ## 7. omp·Crush
 
