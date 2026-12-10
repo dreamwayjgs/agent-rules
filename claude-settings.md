@@ -15,11 +15,8 @@
 | `settings.json.example` | `~/.claude/settings.json` 참고본 (플레이스홀더 포함) |
 | `statusline.sh` | 상태줄 스크립트 (Linux/macOS/WSL) — `~/.claude/statusline.sh`로 복사 |
 | `statusline.ps1` | 상태줄 스크립트 (Windows PowerShell 버전, 동일 기능) |
-| `fragments/00-core.md`, `fragments/10-three-man-team.md` | 동일 내용의 global `CLAUDE.md`·`AGENTS.md` source of truth |
-| `fragments/90-activation.md` | omp·Crush 전용 블록 (caveman·Ponytail 기본 off, 역할 표로 위임) |
-| `build-claude-md.sh` | fragments를 이어붙여 `~/.claude/CLAUDE.md`(`--claude-dir`로 변경), `~/.config/opencode/AGENTS.md`, `~/.omp/agent/AGENTS.md`, `~/.config/crush/CRUSH.md` 생성 + 플러그인 스킬을 `~/.agents/skills/`로 복사 |
-| `build-rules.ps1` | `pwsh` 7용 동일 생성기 (Windows PowerShell 5 미지원). UTF-8 without BOM 출력 |
-| `templates/.claudeignore` | 프로젝트용 ignore 템플릿. build 스크립트가 `~/.config/agent-rules/`에 복사 |
+| `install-skills.sh` | `agent-skills.txt`의 스킬을 `~/.agents/skills/`에 설치 |
+| `install-skills.ps1` | `pwsh` 7용 동일 스크립트 (Windows PowerShell 5 미지원) |
 | `templates/project-rules.md` | 프로젝트 `CLAUDE.md`·`AGENTS.md`에 동일하게 복사할 공통 router |
 | `opencode.json.example` | OpenCode V1 global config 참고본 (Ponytail npm plugin). 실제 파일명은 `opencode.json` 또는 `opencode.jsonc` |
 | `opencode.v2.json.example` | OpenCode V2 global config 참고본 (로컬 플러그인 `./plugins/caveman`·`./plugins/ponytail`) |
@@ -28,9 +25,9 @@
 ## 설치 상태 확인 (진행 전 체크)
 
 - caveman: `~/.claude/hooks/caveman-activate.js` 존재 + `settings.json`의 `enabledPlugins`에 `caveman@caveman`
-- three-man-team: dev-base(`github.com/dreamwayjgs/dev-base`)의 `bootstrap.sh`가 이 repo 옆에 개인 포크를 clone한다 (원본은 `upstream` remote). build가 템플릿을 `~/.config/agent-rules/three-man-team/`에 복사하므로 확인은 그 경로로 한다
-- karpathy-skills (옵셔널): `settings.json`의 `enabledPlugins`에 `andrej-karpathy-skills@karpathy-skills` + `extraKnownMarketplaces`에 `karpathy-skills`. 역할별 Karpathy 적용은 포크 템플릿 역할 파일의 karpathy 블록이 담당한다. 플러그인은 Claude Code 전용이고, 다른 하네스용 스킬은 build가 `agent-skills.txt`로 설치한다
-- ponytail (옵셔널): Claude Code·OpenCode·Crush의 설치 경로가 다르다. Claude Code는 플러그인 마켓플레이스(github `DietrichGebert/ponytail`), OpenCode는 V1이면 npm 플러그인 `@dietrichgebert/ponytail`, V2면 `opencode-plugins/ponytail-v2` 로컬 패치, omp·Crush·OpenCode V2가 읽는 `~/.agents/skills`는 build가 `agent-skills.txt`에서 설치한다 (§5 참조). Claude 플러그인은 Claude Code에만 적용된다
+- three-man-team: dev-base(`github.com/dreamwayjgs/dev-base`)의 `bootstrap.sh`가 이 repo 옆에 개인 포크를 clone한다 (원본은 `upstream` remote). 확인은 그 clone(`<dev-base>/three-man-team/templates/`)으로 한다
+- karpathy-skills (옵셔널): `settings.json`의 `enabledPlugins`에 `andrej-karpathy-skills@karpathy-skills` + `extraKnownMarketplaces`에 `karpathy-skills`. 역할별 Karpathy 적용은 포크 템플릿 역할 파일의 karpathy 블록이 담당한다. 플러그인은 Claude Code 전용이고, 다른 하네스용 스킬은 `install-skills`가 `agent-skills.txt`로 설치한다
+- ponytail (옵셔널): Claude Code·OpenCode·Crush의 설치 경로가 다르다. Claude Code는 플러그인 마켓플레이스(github `DietrichGebert/ponytail`), OpenCode는 V1이면 npm 플러그인 `@dietrichgebert/ponytail`, V2면 `opencode-plugins/ponytail-v2` 로컬 패치, omp·Crush·OpenCode V2가 읽는 `~/.agents/skills`는 `install-skills`가 `agent-skills.txt`에서 설치한다 (§5 참조). Claude 플러그인은 Claude Code에만 적용된다
 
 caveman·three-man-team 중 하나라도 없으면 → 사용자에게 설치 여부 확인 요청. 임의 설치 금지. (karpathy는 옵셔널 — 위 노트 참조.)
 
@@ -45,7 +42,7 @@ caveman·three-man-team 중 하나라도 없으면 → 사용자에게 설치 �
 - 훅(`SessionStart`·`SubagentStart`·`UserPromptSubmit`)은 플러그인 manifest가 등록한다. `settings.json`에 caveman 훅을 따로 넣지 않는다 — 2026-10-13까지 같은 훅이 `~/.claude/hooks/` 사본으로 중복 등록돼 있었고, v3 업그레이드 때 제거했다. 플러그인 훅은 `node`를 PATH에서 찾으니 nvm 환경에서는 nvm이 로드된 셸에서 Claude를 띄운다 (없으면 조용히 건너뛴다).
 - `~/.claude/hooks/caveman-*`는 statusline 배지(`statusline.sh` → `hooks/caveman-statusline.sh`)만 쓴다. 플러그인 업데이트 뒤 `~/.claude/plugins/cache/caveman/caveman/<version>/src/hooks/`의 `caveman-activate.js`·`caveman-config.js`·`caveman-mode-tracker.js`·`caveman-stats.js`·`caveman-statusline.sh`·`caveman-statusline.ps1`를 다시 복사한다.
 - `<HOME>` → 홈 디렉토리 절대경로로 치환 (statusLine)
-- 버전: 플러그인 4.1.0 (2026-11-10). `agent-skills.txt`의 caveman ref와 같이 올린다.
+- 버전: 플러그인 5.1.0 (2026-12-03). `agent-skills.txt`의 caveman ref와 같이 올린다.
 
 사용법:
 
@@ -91,26 +88,23 @@ caveman 배지도 동일 방식 — `hooks/caveman-statusline.ps1` 존재 시에
 
 ## 3. three-man-team — 설치 후 설정
 
-역할 파일 커스텀(로저 2차 리뷰어, Oz, karpathy 섹션, 테스트 정책, 리뷰어 규칙)은 포크 템플릿에 있고, 전역 규칙(앨리스 이름 치환, 한국어 진행, 셋업 절차)은 이 폴더의 fragment에 있다. 설치 확인 후 병합:
+역할 파일 커스텀(로저 2차 리뷰어, Oz, karpathy 섹션, 테스트 정책, 리뷰어 규칙, 역할별 스킬 로드, machine-context 읽기)은 포크 템플릿에, 공통 router는 `templates/project-rules.md`에 있다. harness 전역 규칙 파일은 쓰지 않는다(2026-12-10~). 대화 언어는 프로젝트 셋업 때 정해 그 프로젝트 `PROJECT.md`에 적는다.
 
 ```bash
-./build-claude-md.sh   # Bash: fragments/ -> Claude Code·OpenCode·omp·Crush global rules
-pwsh -File ./build-rules.ps1  # Windows: same output, UTF-8 without BOM
+./install-skills.sh               # Bash
+pwsh -File ./install-skills.ps1   # Windows
 ```
 
-배포 대상을 제한하려면 PowerShell 7에서 `./build-rules.ps1 -Targets omp,opencode`, Bash에서 `./build-claude-md.sh --targets omp,opencode`를 쓴다. 대상은 `claude`·`crush`·`omp`·`opencode` 중 하나 이상이다. 선택하지 않은 harness 경로는 생성·수정하지 않으며 기존 파일도 지우지 않는다. 공통 템플릿·스킬 설치는 그대로 수행한다. 옵션 생략 시 네 대상 모두 배포한다. `claude` 대상은 실행당 Claude 설정 폴더 하나(`$HOME` 아래 폴더 이름, 기본 `.claude`)에만 쓴다. 다른 계정 폴더는 `--targets claude --claude-dir .claude-personal`(PowerShell `-Targets claude -ClaudeDir .claude-personal`)로 따로 한 번 더 실행한다. Crush는 Windows에서 미검증이다 — `build-rules.ps1`이 Windows에서 crush 대상을 쓸 때 경고를 출력한다.
-
-선택 배포의 격리 회귀 테스트: `pwsh -File tests/build-targets.ps1`, `bash tests/build-targets.sh`. 파일 생성·내용·비선택 파일 보존·잘못된 인자 거부를 확인하며 harness CLI 연동은 검증하지 않는다. Bash 테스트의 스킬 설치는 stub 처리한다.
-
-build는 마지막에 `agent-skills.txt`(repo·ref·스킬 이름)의 스킬을 `npx skills add`로 `~/.agents/skills`에 설치한다. node와 네트워크가 필요하고, Claude Code 설치 여부와 무관하다. `npx`가 없으면 규칙 파일을 쓰기 전에 실패한다. `build-rules.ps1 -TargetHome <경로>`는 규칙·템플릿과 이 repo의 로컬 스킬(`skills/<name>/`, 단순 복사)만 그 경로에 쓰고 매니페스트 스킬 설치는 건너뛴다(skills CLI가 실제 HOME에만 설치하므로). 로컬 스킬은 두 build 모두 매니페스트 설치 뒤에 `~/.agents/skills/<name>/`으로 덮어써 복사한다. ref는 full commit sha 또는 태그만 된다(CLI가 `git clone --branch <ref>`를 쓴다). 설치 출처·ref·해시는 `~/.agents/.skill-lock.json`에 남는다. ref와 Claude 플러그인 버전은 같게 유지한다. `claude plugin update`는 항상 마켓플레이스 최신으로 가므로, 올릴 땐 이 repo 세션에서 매니페스트 ref를 먼저 그 버전으로 바꿔 커밋하고, 각 머신에서 `claude plugin update` + build를 한다. 플러그인만 앞서 있으면 매니페스트를 따라 올리는 커밋을 같이 하고, 매니페스트만 올리고 플러그인을 안 올리는 상태는 두지 않는다.
+`install-skills`는 `agent-skills.txt`(repo·ref·스킬 이름)의 스킬을 `npx skills add`로 `~/.agents/skills`에 설치하고, 이 repo의 로컬 스킬(`skills/<name>/`, pstacked)을 그 뒤에 `~/.agents/skills/<name>/`으로 덮어써 복사한다. node와 네트워크가 필요하고, Claude Code 설치 여부와 무관하다. ref는 full commit sha 또는 태그만 된다(CLI가 `git clone --branch <ref>`를 쓴다). 설치 출처·ref·해시는 `~/.agents/.skill-lock.json`에 남는다. ref와 Claude 플러그인 버전은 같게 유지한다. `claude plugin update`는 항상 마켓플레이스 최신으로 가므로, 올릴 땐 이 repo 세션에서 매니페스트 ref를 먼저 그 버전으로 바꿔 커밋하고, 각 머신에서 `claude plugin update` + `install-skills`를 한다. 플러그인만 앞서 있으면 매니페스트를 따라 올리는 커밋을 같이 하고, 매니페스트만 올리고 플러그인을 안 올리는 상태는 두지 않는다.
 
 사용법:
 
-- 프로젝트 루트에서 "three-man-team 세팅해줘" → fragment의 셋업 절차 실행 (포크 템플릿 복사, Alice 치환, 공통 `CLAUDE.md`·`AGENTS.md`)
-- "operator 세팅해줘" → 선택적으로 Oz `OPERATOR.md`와 `ops/ENV.md` 추가. 환경 좌표는 `ops/ENV.md`에만, 실측으로 채우기 전에는 운영 조작 금지
-- 역할: 앨리스(설계)·밥(구현)·리처드(1차 리뷰)·로저(2차 리뷰)·선택적 Oz(운영) — 대화는 한국어
+- dev-base 세션에서 "`<경로>`에 three-man-team 세팅해줘" → dev-base `prompts/tmt-setup.md` (포크 템플릿 복사, Alice 치환, 공통 `CLAUDE.md`·`AGENTS.md`, 선택 Oz)
+- 동기화: dev-base 세션에서 `prompts/tmt-project-sync.md`
+- Oz: 환경 좌표는 `ops/ENV.md`에만, 실측으로 채우기 전에는 운영 조작 금지
+- 역할: 앨리스(설계)·밥(구현)·리처드(1차 리뷰)·로저(2차 리뷰)·선택적 Oz(운영) — 대화 언어는 프로젝트 `PROJECT.md`
 - handoff 파일은 BUILD-LOG.md 제외하고 매 스텝 덮어쓰기
-- 테스트는 밥만 실행, 리뷰어들은 밥의 고지 참조 (fragment의 테스트 검증 정책 참조)
+- 테스트는 밥만 실행, 리뷰어들은 밥의 고지 참조 (router와 역할 파일의 테스트 정책 참조)
 
 ## 4. settings.json 나머지 항목 (선택)
 
@@ -143,13 +137,13 @@ OpenCode는 머신의 메이저 버전에 맞춰 고른다:
 - **V1 (npm 플러그인)** — config의 `plugin` 배열에 `@dietrichgebert/ponytail`을 넣으면 기동 시 자동 설치된다 (`opencode.json.example`).
 - **V2 (로컬 임시 패치)** — upstream `ponytail.mjs`는 V1 API 전용이라 V2에서 기동 시 크래시한다. upstream이 V2를 지원할 때까지 `opencode-plugins/ponytail-v2/`의 패치를 로컬 플러그인으로 설치하고 `plugins`에 `./plugins/ponytail`을 지정한다 (`opencode.v2.json.example`, 설치·철수 조건은 해당 README).
 
-omp·Crush·OpenCode V2용 스킬은 build가 `agent-skills.txt`의 고정 ref로 `~/.agents/skills`에 설치한다 (세 하네스가 기본으로 읽는 경로, §3). Claude 유무와 무관하다. 기본 off — build가 규칙 끝에 붙이는 `fragments/90-activation.md`가 역할 표로 위임. 다른 경로(`~/.config/crush/skills`, `~/.claude/skills`, `~/.config/opencode/skills`)에 같은 이름을 두지 말 것 — 하네스마다 우선순위가 달라 어느 사본이 이기는지 갈린다.
+omp·Crush·OpenCode V2용 스킬은 `install-skills`가 `agent-skills.txt`의 고정 ref로 `~/.agents/skills`에 설치한다 (세 하네스가 기본으로 읽는 경로, §3). Claude 유무와 무관하다. 역할 세션만 역할 파일 Session Start대로 로드한다. 다른 경로(`~/.config/crush/skills`, `~/.claude/skills`, `~/.config/opencode/skills`)에 같은 이름을 두지 말 것 — 하네스마다 우선순위가 달라 어느 사본이 이기는지 갈린다.
 
 Crush 공통 제약 (A·B 동일): `ponytail`과 `ponytail-review`는 스킬 frontmatter에 `user-invocable: true`가 없어 `/ponytail`·`/ponytail-review` 명령으로 직접 실행할 수 없다. Crush는 `PreToolUse`만 지원하므로 Claude Code와 같은 세션 상태 추적 훅은 적용하지 않는다.
 
 ## 5-1. caveman·Ponytail 기본 off
 
-역할 없는 세션은 둘 다 미적용, 역할 세션만 전역 규칙(`fragments/10-three-man-team.md`)의 역할별 표대로 스킬 로드. 표는 프로젝트에 복사하지 않는다. hook·plugin 기본값을 끈다 (Claude Code·OpenCode 공통, env `CAVEMAN_DEFAULT_MODE`·`PONYTAIL_DEFAULT_MODE`가 있으면 그게 우선):
+역할 없는 세션은 둘 다 미적용, 역할 세션만 역할 파일 Session Start에 적힌 스킬을 로드한다(`PROJECT.md`가 바꿀 수 있다). hook·plugin 기본값을 끈다 (Claude Code·OpenCode 공통, env `CAVEMAN_DEFAULT_MODE`·`PONYTAIL_DEFAULT_MODE`가 있으면 그게 우선):
 
 ```bash
 mkdir -p ~/.config/caveman ~/.config/ponytail
@@ -169,30 +163,27 @@ ponytail 5.3부터 Claude Code 플러그인에 band(프롬프트 위 비용·토
 
 ## 6. OpenCode 추가 파일
 
-`build-claude-md.sh`가 만들어주지 않는 것:
+설치 스크립트가 만들어주지 않는 것:
 
 ```bash
 cp opencode.json.example ~/.config/opencode/opencode.jsonc      # V1
 cp opencode.v2.json.example ~/.config/opencode/opencode.json    # V2
 ```
 
-caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, §5-1). `opencode.json`·`opencode.jsonc` 둘 다 유효 — 원본 머신은 2026-10-13 V2 전환 후 `.json`을 쓴다. 두 파일을 같이 두지 말 것.
+caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, §5-1). `opencode.json`·`opencode.jsonc` 둘 다 유효 — 원본 머신은 2026-10-13 V2 전환 후 `.json`을 쓴다. 두 파일을 같이 두지 말 것. Windows V2는 TUI 세션 탭 스트립을 끄기 위해 `~/.config/opencode/cli.json`에 `{"$schema": "https://opencode.ai/v2/cli.json", "tabs": {"mode": "off"}}`도 둔다 (`opencode-v2-migration.md` "Windows TUI 탭" 절).
 
 ## 7. omp·Crush
 
-설정 파일(`~/.omp/agent/config.yml`, `~/.config/crush/crush.json`)은 건드리지 않는다. build가 쓰는 파일만으로 맞춘다:
+설정 파일(`~/.omp/agent/config.yml`, `~/.config/crush/crush.json`)은 건드리지 않는다. 전역 규칙 파일(`~/.omp/agent/AGENTS.md`, `~/.config/crush/CRUSH.md`)도 두지 않는다(2026-12-10~):
 
 | 항목 | omp | Crush |
 |---|---|---|
-| 전역 규칙 | `~/.omp/agent/AGENTS.md` (최우선, 사용자 단위 1개만 로드) | `~/.config/crush/CRUSH.md` (기본 `global_context_paths`) |
-| 템플릿 | `~/.config/agent-rules/` (harness 공통) | 동일 |
 | 스킬 | `~/.agents/skills/` (기본 스캔) | `~/.agents/skills/` (기본 스캔) |
-| caveman·Ponytail | 기본 off, 규칙 끝 블록이 역할 표로 위임 (hook 없음) | 동일 |
+| caveman·Ponytail | hook 없음. 역할 세션만 역할 파일이 로드 | 동일 |
 
 - 스킬 복사는 `jq` 필요(Bash). Claude 플러그인이 없는 머신이면 skip — 스킬만 빠지고 나머지는 적용된다.
 - `caveman-stats`(Claude 세션 로그)·`cavecrew`(Claude 서브에이전트)는 omp·Crush에서 동작하지 않는다.
 - Crush는 프로젝트 루트 `CLAUDE.md`·`AGENTS.md`를 둘 다 읽는다 — 공통 router가 두 번 주입된다(짧아서 감수). omp는 둘 다 찾지만 같은 디렉토리 depth에서는 하나만 주입한다(실측: `AGENTS.md`).
-- Crush 설정에 `global_context_paths`를 직접 넣으면 기본값을 **대체**한다. 넣을 거면 `~/.config/crush/CRUSH.md`를 목록에 다시 포함할 것.
 
 ## 8. 옵션 (머신별 취향)
 
@@ -281,14 +272,13 @@ caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, �
   }
   ```
   - 폴더는 완전히 독립 — 인증(`.credentials.json`)·`settings.json`·플러그인·스킬·세션 이력을 따로 가진다. 첫 실행에서 로그인하고, 플러그인(caveman·ponytail 등)은 그 계정으로 다시 설치한다.
-  - build 기본값은 `~/.claude/CLAUDE.md`만 쓴다. 계정 폴더(`.claude-personal`, works 서버의 `aclaude` → `.claude-admin` 등)는 `./build-claude-md.sh --targets claude --claude-dir <폴더명>`으로 폴더마다 따로 실행한다.
   - statusline과 caveman·Ponytail 모드 플래그는 `CLAUDE_CONFIG_DIR`을 따른다 — 계정 폴더 사이에서는 모드가 새지 않는다.
 
-- **Claude 워커 디렉터리 (`wclaude`, tmt-cli 전용, 선택)** — 앨리스가 tmt-cli로 claude 워커를 호출할 때 쓰는 `~/.claude-worker`. 머신 절차라 생성·점검 규칙(settings 가공, `CLAUDE.md` 미배치, build 대상 아님)은 dev-base [`WORKER.md`](https://github.com/dreamwayjgs/dev-base/blob/main/WORKER.md)에 있다.
+- **Claude 워커 디렉터리 (`wclaude`, tmt-cli 전용, 선택)** — 앨리스가 tmt-cli로 claude 워커를 호출할 때 쓰는 `~/.claude-worker`. 머신 절차라 생성·점검 규칙(settings 가공, `CLAUDE.md` 미배치)은 dev-base [`WORKER.md`](https://github.com/dreamwayjgs/dev-base/blob/main/WORKER.md)에 있다.
 
 ## 검증
 
-1. 역할 없는 새 세션 → caveman 톤·Ponytail 주입 없음. 역할 세션(예: 밥) → 표대로 스킬 로드
+1. 역할 없는 새 세션 → caveman 톤·Ponytail 주입 없음. 역할 세션(예: 밥) → 역할 파일 Session Start대로 스킬 로드
 2. 상태줄에 `모델 | 디렉토리 | Ctx:N%` 보이면 statusline OK
-3. 아무 프로젝트에서 "three-man-team 세팅해줘" → ARCHITECT.md·BUILDER.md·REVIEWER.md·ROGER.md 생성, Alice 치환, karpathy 블록, 동일한 `CLAUDE.md`·`AGENTS.md` 확인
-4. `omp`·`crush` 새 세션 → caveman 톤 + `ponytail` 스킬 로드 여부 확인. 스킬 목록에 caveman·ponytail·karpathy-guidelines 보이면 OK (`~/.agents/.skill-lock.json`의 ref가 `agent-skills.txt`와 같은지도 확인)
+3. dev-base 세션에서 "`<경로>`에 three-man-team 세팅해줘" → ARCHITECT.md·BUILDER.md·REVIEWER.md·ROGER.md 생성, Alice 치환, karpathy 블록, 동일한 `CLAUDE.md`·`AGENTS.md` 확인
+4. `omp`·`crush` 역할 세션 → 역할 파일대로 caveman·`ponytail` 스킬 로드 여부 확인. 스킬 목록에 caveman·ponytail·karpathy-guidelines 보이면 OK (`~/.agents/.skill-lock.json`의 ref가 `agent-skills.txt`와 같은지도 확인)

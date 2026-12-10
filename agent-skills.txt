@@ -1,12 +1,12 @@
-# Skills installed into ~/.agents/skills by build-claude-md.sh / build-rules.ps1 (npx skills add).
+# Skills installed into ~/.agents/skills by install-skills.sh / install-skills.ps1 (npx skills add).
 # One line per source: <github owner/repo> <ref: tag or FULL commit sha (the CLI runs git clone --branch <ref>)> <skill names...>
 # Pinned 2026-10-13 to the revisions of the Claude plugins installed on the WSL machine
-# (caveman v4.1.0 = plugin 4.1.0, bumped 2026-11-10; ponytail v5.3.3 = plugin 5.3.3, bumped 2026-11-06; karpathy 2c606141 = plugin 1.0.0).
-# Bump a ref here and re-run build on every machine; on Claude machines also `claude plugin update`.
-JuliusBrussee/caveman v4.1.0 caveman cavecrew caveman-commit caveman-compress caveman-help caveman-review caveman-stats
+# (caveman v5.1.0 = plugin 5.1.0, bumped 2026-12-03; ponytail v5.3.3 = plugin 5.3.3, bumped 2026-11-06; karpathy 2c606141 = plugin 1.0.0).
+# Bump a ref here and re-run install-skills on every machine; on Claude machines also `claude plugin update`.
+JuliusBrussee/caveman v5.1.0 caveman cavecrew caveman-commit caveman-compress caveman-help caveman-review caveman-stats
 DietrichGebert/ponytail v5.3.3 ponytail ponytail-audit ponytail-debt ponytail-gain ponytail-help ponytail-review
 multica-ai/andrej-karpathy-skills 2c606141936f1eeef17fa3043a72095b4765b9c2 karpathy-guidelines
 # pstack (cursor/plugins, MIT), unchanged text-only skills. The ref carries the subfolder
-# (`<full sha>/pstack`): the build appends it to .../tree/, and the CLI reads the tail as a path.
+# (`<full sha>/pstack`): install-skills appends it to .../tree/, and the CLI reads the tail as a path.
 # pstacked branch only. Rewritten pstack skills live in skills/ (see skills/NOTICE.md).
 cursor/plugins 43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9/pstack correct tdd why principle-test-behavior-not-implementation principle-attack-the-premise principle-build-the-lever principle-fix-root-causes principle-sequence-verifiable-units principle-subtract-before-you-add principle-migrate-callers-then-delete-legacy-apis principle-model-the-domain principle-type-system-discipline principle-boundary-discipline principle-make-operations-idempotent principle-separate-before-serializing-shared-state principle-foundational-thinking principle-redesign-from-first-principles principle-outcome-oriented-execution

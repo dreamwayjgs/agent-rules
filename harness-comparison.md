@@ -142,7 +142,7 @@ omp `browser`(Chromium 탭·`tab.run`·시각 증거) 내장 → UI 검증은 om
 
 ### GPT 비교 출처와 재현
 
-- **역할 원본:** [공통 역할 규칙](fragments/10-three-man-team.md), [역할별 모델 선택 기준](three-man-team-model-allocation.md#역할별-기준). 리처드·로저 테스트 금지, 수동 호출, Roger Additions 보존 규칙을 기준으로 삼았다.
+- **역할 원본:** 공통 역할 규칙(당시 `fragments/10-three-man-team.md`. 2026-12-10 전역 규칙 제거 뒤에는 `templates/project-rules.md`와 포크 역할 파일), [역할별 모델 선택 기준](three-man-team-model-allocation.md#역할별-기준). 리처드·로저 테스트 금지, 수동 호출, Roger Additions 보존 규칙을 기준으로 삼았다.
 - **Codex:** 설치 패키지 `@openai/codex/README.md:58-66`의 ChatGPT/API 인증, `codex --help`의 sandbox·approval·profile·resume/fork. [공식 문서](https://developers.openai.com/codex).
 - **OpenCode:** [Agents](https://opencode.ai/docs/agents/), [Permissions](https://opencode.ai/docs/permissions/), [Rules](https://opencode.ai/docs/rules/), [Providers](https://opencode.ai/docs/providers/), [Zen](https://opencode.ai/docs/zen/). Plan의 ask와 deny, primary와 subagent, provider와 gateway를 구분했다.
 - **omp:** [공식 README](https://github.com/can1357/oh-my-pi#readme), `omp --help`; 설치 패키지 `@oh-my-pi/pi-coding-agent@18.4.2`의 `src/edit/hashline-compact.md:1-21`, `src/prompts/tools/lsp.md:5-17`, `src/prompts/system/plan-mode-active.md:3-9`, `CHANGELOG.md:1428`. plan 프롬프트만으로 OS 격리를 입증하지 않았다.
@@ -175,7 +175,7 @@ crush login --help
 ### 결정
 
 - 비용 절감을 이유로 증분 전용 리뷰, 로저 재검 금지, 전역 todo 금지를 도입하지 않는다.
-- 책임 경계: 전역 지침은 호출 승인과 기존 정책 준수, 역할 템플릿은 리뷰 범위·독립 검증, tmt-cli는 실행 프로토콜·관측 방법을 맡는다. 업무상 적합성 판단은 앨리스에게 남고, 원장 감사는 필요한 프로젝트가 정한다.
+- 책임 경계: 앨리스 역할 파일(당시 전역 지침)은 호출 승인과 기존 정책 준수, 역할 템플릿은 리뷰 범위·독립 검증, tmt-cli는 실행 프로토콜·관측 방법을 맡는다. 업무상 적합성 판단은 앨리스에게 남고, 원장 감사는 필요한 프로젝트가 정한다.
 - 후속 비교는 같은 모델·코드·역할 지침·필수 검토 범위에서 세션·캐시 조건을 기록하고, 사용량·모델/도구 호출 수·발견 품질을 함께 본다.
 
 CLI 구현 변경이나 비교 실험은 이번 기록 정리에 포함하지 않았다.

@@ -1,8 +1,8 @@
 # macOS 머신 제안
 
-macOS(Apple Silicon) 머신의 `~/.config/machine-context/local.md`에 넣을 만한 항목과 셋업 중 겪은 함정이다. 그대로 복사하지 말고 그 머신에서 확인한 것만 옮긴다. 아래 항목은 2026-11에 macOS 27, Homebrew 7, 화면 없이 SSH로만 쓰는 장비 한 대에서 확인했다. 버전이 다르면 다시 확인한다.
+macOS(Apple Silicon) 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과 셋업 중 겪은 함정이다. 그대로 복사하지 말고 그 머신에서 확인한 것만 옮긴다. 아래 항목은 2026-11에 macOS 27, Homebrew 7, 화면 없이 SSH로만 쓰는 장비 한 대에서 확인했다. 버전이 다르면 다시 확인한다.
 
-## local.md 예시
+## exec.md 예시
 
 ```markdown
 ## 셸
