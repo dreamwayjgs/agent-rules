@@ -1,8 +1,8 @@
 # Python 제안 — uv 기반
 
-AI의 Python 작업에 uv를 사용하도록 안내하는 `~/.config/machine-context/local.md` 예시다. OS가 관리하는 Python이 있어도 적용할 수 있으며, 기존 Python 설치를 제거할 필요는 없다.
+AI의 Python 작업에 uv를 사용하도록 안내하는 `~/.config/machine-context/exec.md` 예시다. OS가 관리하는 Python이 있어도 적용할 수 있으며, 기존 Python 설치를 제거할 필요는 없다.
 
-## local.md 예시
+## exec.md 예시
 
 ```markdown
 ## Python

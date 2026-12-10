@@ -7,7 +7,9 @@
 - Roles run in human-started sessions. Invoke a role through an external CLI orchestrator (tmt-cli) only when the Project Owner explicitly asks. Never spawn a role as a subagent (Agent tool).
 - Role personas live only in `ARCHITECT.md`, `BUILDER.md`, `REVIEWER.md`, `ROGER.md`, and optional `OPERATOR.md`.
 - Before role work, read only that role file and its required handoff files.
-- Project-specific rules live in `PROJECT.md` next to this file (also when the session starts in a subdirectory). Read it every session; Claude Code loads it through the `@PROJECT.md` import at the end of this block. On conflict with role files or global rules, `PROJECT.md` wins.
+- Role rules override harness defaults. If the harness says to act without asking, to run tests or smoke checks after every edit, or never to ask questions, follow the role file instead.
+- Skills: load only the skills your role file's Session Start names, from `~/.agents/skills/<name>/SKILL.md`. If one is not there, try `~/.claude/skills/`, `~/.config/opencode/skills/`, then `~/.claude/plugins/cache/<plugin>/*/skills/<name>/`, and name the path you used in your first report. Skip a skill that is missing. A skill's mode is set by loading it, not by `/caveman` or `/ponytail` commands. Compression skills never cut required verification, security, accessibility or error handling. `PROJECT.md` may change the skills per role.
+- Project-specific rules live in `PROJECT.md` next to this file (also when the session starts in a subdirectory). Read it every session; Claude Code loads it through the `@PROJECT.md` import at the end of this block. On conflict with role files, `PROJECT.md` wins.
 - Role files (`ARCHITECT.md`, `BUILDER.md`, `REVIEWER.md`, `ROGER.md`) and this router are generated from templates. Do not edit them in a project; put project rules in `PROJECT.md`. Sync overwrites them.
 - Handoff files overwrite each step except `handoff/BUILD-LOG.md`, which is append-only.
 - `handoff/` is tracked and committed at the deploy gate; git history is its archive. No archive copies (`*.archive.md`, `archive/`, `.bak`).

@@ -1,4 +1,4 @@
-# Skills installed into ~/.agents/skills by build-claude-md.sh / build-rules.ps1 (npx skills add).
+# Skills installed into ~/.agents/skills by install-skills.sh / install-skills.ps1 (npx skills add).
 # One line per source: <github owner/repo> <ref: tag or FULL commit sha (the CLI runs git clone --branch <ref>)> <skill names...>
 # Pinned 2026-10-13 to the revisions of the Claude plugins installed on the WSL machine
 # (caveman v5.1.0 = plugin 5.1.0, bumped 2026-12-03; ponytail v5.3.3 = plugin 5.3.3, bumped 2026-11-06; karpathy 2c606141 = plugin 1.0.0).

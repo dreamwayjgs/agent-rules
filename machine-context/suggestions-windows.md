@@ -1,8 +1,8 @@
 # Windows 머신 제안
 
-Windows 머신의 `~/.config/machine-context/local.md`에 넣을 만한 항목과 셋업 중 겪은 함정이다. 그대로 복사하지 말고 그 머신에서 확인한 것만 옮긴다.
+Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과 셋업 중 겪은 함정이다. 그대로 복사하지 말고 그 머신에서 확인한 것만 옮긴다.
 
-## local.md 예시
+## exec.md 예시
 
 ```markdown
 ## 셸
