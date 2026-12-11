@@ -97,7 +97,6 @@ Windows TUI에서는 `auto`(기본값)일 때 세션 탭 스트립이 뜬다(`au
 - (즉시, Windows) `~/.config/opencode/cli.json`의 `tabs.mode`가 `"off"`(레거시 `tabs.enabled: false`도 허용). 파일이 없으면 위 "Windows TUI 탭" 절 예시대로 만들고 보고, 파일이 있고 `tabs` 설정만 없으면 기존 키를 보존해 `"tabs": {"mode": "off"}`를 추가하고 보고, 다른 값(`"auto"`·`"on"` 등)이면 고치지 말고 보고. `OPENCODE_CLI_CONFIG_CONTENT` 환경변수가 `tabs`를 덮어쓰고 있으면 보고
 - (행동, 승인 필요) 역할 없는 `opencode run` → `~/.config/opencode/.caveman-active`·`.ponytail-active` 생성 안 됨, 응답 평문
 - (행동, 역할 세션 별도 승인) 역할 세션(예: 밥) → caveman·ponytail full 로드
-- (지연) 1일 이상 사용 후 위 표와 같은 방식으로 RSS 측정: `ps -eo pid,rss,etime,args | grep '[o]pencode'`
 
 ### 로컬 WSL 실측 — 2026-10-13, V2 2.0.27, `openai/gpt-5-nano`, 새 세션마다 `opencode run`
 
