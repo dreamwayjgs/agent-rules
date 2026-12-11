@@ -74,6 +74,7 @@ Bun → Node 런타임 전환으로 메모리 개선 (공식 명시 사유). 202
    재시작은 모든 설치·설정을 마친 뒤 마지막에 한 번 한다. OpenCode 세션 안에서 재시작하면 그 세션이 끊긴다(`Command cancelled`). 재개하면 앞 단계를 반복하지 말고 서비스 상태·`opencode debug config`·서버 로그의 plugin 로드 기록부터 확인한다.
 5. ponytail — `opencode-plugins/ponytail-v2/README.md` 설치 절차.
 6. config — `opencode.v2.json.example`을 `~/.config/opencode/opencode.json`으로. 기존 `opencode.jsonc`는 제거 (둘 다 두지 말 것). Windows는 `~/.config/opencode/cli.json`도 함께 설정한다(아래 "Windows TUI 탭" 절).
+6a. tmt-title(선택, tmt가 OpenCode 워커를 돌리는 머신) — `opencode-plugins/tmt-title/README.md` 설치 절차. tmt 턴의 세션 제목을 프롬프트로 채워 title 모델 호출을 없앤다.
 7. caveman·Ponytail 기본 off 유지 확인: `~/.config/{caveman,ponytail}/config.json` = `{"defaultMode":"off"}` (`claude-settings.md` §5-1).
 
 ## Windows TUI 탭
