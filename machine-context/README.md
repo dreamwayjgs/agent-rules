@@ -5,9 +5,9 @@
 | 파일 | 담는 것 | 읽는 세션 |
 |---|---|---|
 | `exec.md` | 명령을 실행할 때 지켜야 하는 실행 제약 | 모든 역할(앨리스·밥·리처드·로저·오즈), 역할 없는 dev-base 절차, 관리자 세션 |
-| `local.md` | 그 밖의 머신 맥락: 세션 간 협업, harness 계정·과금 구분, dev-base 기록 | 앨리스·오즈, 역할 없는 dev-base 절차, 관리자 세션 |
+| `local.md` | 그 밖의 머신 맥락: 세션 간 협업, harness 계정·과금 구분, dev-base 기록 | 헤드풀 앨리스·오즈(tmt-cli·`tmt headless` 턴 제외), 역할 없는 dev-base 절차, 관리자 세션 |
 
-harness 전역 지침은 배포하지 않습니다(2026-12-10~). 두 파일을 읽으라는 지시는 역할 파일 Session Start, dev-base 절차 문서의 0단계, 관리자 세션의 프로젝트 지침에 있습니다. 파일이 없으면 건너뜁니다.
+harness 전역 지침은 배포하지 않습니다(2026-12-10~). 두 파일을 읽으라는 지시는 router(`templates/project-rules.md`의 Machine Context, 첫 턴 안전장치), 역할 파일 Session Start, dev-base 절차 문서의 0단계, 관리자 세션의 프로젝트 지침에 있습니다. 파일이 없으면 건너뜁니다.
 
 ## `exec.md`
 
