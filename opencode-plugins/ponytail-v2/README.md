@@ -44,6 +44,14 @@ npm install --no-save @dietrichgebert/ponytail@5.4.0   # = agent-skills.txt pony
 cp <repo>/opencode-plugins/ponytail-v2/index.js ./index.js
 ```
 
+```powershell
+$P = "$HOME\.config\opencode\plugins\ponytail"; New-Item -ItemType Directory -Force $P | Out-Null; Push-Location $P
+'{ "name": "ponytail-opencode-plugin", "version": "0.1.0", "type": "module", "main": "index.js", "private": true }' | Set-Content -Encoding utf8NoBOM package.json
+npm install --no-save '@dietrichgebert/ponytail@5.4.0'   # = agent-skills.txt ponytail tag without "v"
+Copy-Item <repo>\opencode-plugins\ponytail-v2\index.js .\index.js
+Pop-Location
+```
+
 `~/.config/opencode/opencode.json`의 `plugins`에 `"./plugins/ponytail"`이 있어야 한다 (repo `opencode.v2.json.example`).
 확인:
 

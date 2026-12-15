@@ -37,6 +37,26 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 - OpenCode TUI 탭은 off다 (`~/.config/opencode/cli.json`, build가 건드리지 않으므로 수동 유지).
 ```
 
+## 선택 사항: `$PROFILE`에 watch 넣기
+
+pwsh에는 Linux의 `watch`가 없다. 세팅할 때 원하는지 묻고, 원하면 `$PROFILE`에 추가한다(파일이 없으면 만들고, 있으면 기존 내용은 그대로 둔다).
+
+```powershell
+function Watch {
+  $sec = 2; $cmd = $args
+  if ($args[0] -eq '-n') { $sec = [double]$args[1]; $cmd = $args | Select-Object -Skip 2 }
+  if (-not $cmd) { 'usage: watch [-n seconds] command'; return }
+  while ($true) {
+    Clear-Host
+    Write-Host "every ${sec}s: $cmd - $(Get-Date)" -ForegroundColor Cyan
+    Invoke-Expression "$cmd"
+    Start-Sleep -Seconds $sec
+  }
+}
+```
+
+사용법은 Linux와 같다: `watch git status -s`(2초마다), `watch -n 5 git status -s`(5초마다). 파이프가 있거나 인자에 공백이 있으면 명령 전체를 따옴표로 묶는다: `watch -n 5 'git log --oneline | Select-Object -First 5'`. Ctrl+C로 끝낸다.
+
 ## 함정
 
 - **PATH가 오래된 값으로 남음:** 세션을 시작한 뒤 설치한 도구(gh·glab 등)는 에이전트 셸에 보이지 않는다. 없다고 판단하기 전에 PATH를 다시 읽는다.

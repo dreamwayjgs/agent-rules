@@ -11,9 +11,9 @@ if ($rawInput) {
     try { $data = $rawInput | ConvertFrom-Json } catch {}
 }
 
-# --- Caveman badge (preserved from existing plugin hook) ---
+# --- Caveman badge (hooks/ copy made by dev-base UPDATE.md step 2) ---
 $ClaudeDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" }
-$CavemanScript = Join-Path $ClaudeDir "plugins\cache\caveman\caveman\25d22f864ad6\src\hooks\caveman-statusline.ps1"
+$CavemanScript = Join-Path $ClaudeDir "hooks\caveman-statusline.ps1"
 $cavemanBadge = ""
 if (Test-Path $CavemanScript) {
     try {
