@@ -25,6 +25,7 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 ## 셸
 
 - 기본 셸은 pwsh (PowerShell 7)다. Windows PowerShell 5는 쓰지 않는다.
+- 사용자 승인 없이 wsl.exe 또는 WSL 리소스에 접근하지 않는다. Linux 검증은 Linux 머신에서 한다. (WSL이 있는 머신만)
 
 ## 패키지 관리
 
@@ -56,6 +57,16 @@ function Watch {
 ```
 
 사용법은 Linux와 같다: `watch git status -s`(2초마다), `watch -n 5 git status -s`(5초마다). 파이프가 있거나 인자에 공백이 있으면 명령 전체를 따옴표로 묶는다: `watch -n 5 'git log --oneline | Select-Object -First 5'`. Ctrl+C로 끝낸다.
+
+## 선택 사항: `$PROFILE`에 모델 단축 함수 넣기
+
+자주 쓰는 모델을 짧은 이름으로 띄우는 함수도 `$PROFILE`에 둘 수 있다. omp 예:
+
+```powershell
+function omps { omp --model <모델 ID> @args }
+```
+
+이름과 모델은 예시다. ID는 `omp models`에서 확인한다. omp·Claude·OpenCode의 전체 예제는 [`claude-settings.md`](../claude-settings.md) 8절에 있다.
 
 ## 함정
 

@@ -14,7 +14,7 @@
 | `claude-settings.md` | 이 가이드 |
 | `settings.json.example` | `~/.claude/settings.json` 참고본 (플레이스홀더 포함) |
 | `statusline.sh` | 상태줄 스크립트 (Linux/macOS/WSL) — `~/.claude/statusline.sh`로 복사 |
-| `statusline.ps1` | 상태줄 스크립트 (Windows PowerShell 버전, 동일 기능) |
+| `statusline.ps1` | 상태줄 스크립트 (Windows PowerShell 버전, 컨텍스트 표시만 다름. §2) |
 | `install-skills.sh` | `agent-skills.txt`의 스킬을 `~/.agents/skills/`에 설치 |
 | `install-skills.ps1` | `pwsh` 7용 동일 스크립트 (Windows PowerShell 5 미지원) |
 | `templates/project-rules.md` | 프로젝트 `CLAUDE.md`·`AGENTS.md`에 동일하게 복사할 공통 router |
@@ -70,12 +70,13 @@ cp statusline.sh ~/.claude/statusline.sh
 }
 ```
 
-세그먼트: `[caveman 배지] | 모델 | 디렉토리 | Ctx:잔여% | 레이트리밋`
+세그먼트: `[caveman 배지] | 모델 | 디렉토리 | 컨텍스트 | 레이트리밋`
 
+- 컨텍스트 표시는 두 스크립트가 다르다. `statusline.sh`는 잔여 %(`Ctx:72%`), `statusline.ps1`은 사용량/자동 압축 한도(`Ctx:112K/400K`)다. 한도는 `settings.json`의 `modelSettings[<모델 ID>].autoCompactWindow`(`/config`가 기록)이고, 없으면 400K로 본다.
 - caveman 배지는 `~/.claude/hooks/caveman-statusline.sh` 존재 시에만 표시 (caveman 설치가 만들어줌 — 없으면 자동 생략, 에러 아님)
 - 의존: `jq`, `awk`. Synology 등에서 jq 없으면 사용자에게 알릴 것.
 
-Windows에서 쓸 경우 `statusline.ps1` 사용 (기능 동일, jq 불필요 — PowerShell 내장 JSON 파싱):
+Windows에서 쓸 경우 `statusline.ps1` 사용 (jq 불필요 — PowerShell 내장 JSON 파싱):
 
 ```json
 "statusLine": {
@@ -279,6 +280,6 @@ caveman 지침은 `instructions`로 상시 주입하지 않는다 (기본 off, �
 ## 검증
 
 1. 역할 없는 새 세션 → caveman 톤·Ponytail 주입 없음. 역할 세션(예: 밥) → 역할 파일 Session Start대로 스킬 로드
-2. 상태줄에 `모델 | 디렉토리 | Ctx:N%` 보이면 statusline OK
+2. 상태줄에 `모델 | 디렉토리 | Ctx:...` 보이면 statusline OK
 3. dev-base 세션에서 "`<경로>`에 three-man-team 세팅해줘" → ARCHITECT.md·BUILDER.md·REVIEWER.md·ROGER.md 생성, Alice 치환, karpathy 블록, 동일한 `CLAUDE.md`·`AGENTS.md` 확인
 4. `omp`·`crush` 역할 세션 → 역할 파일대로 caveman·`ponytail` 스킬 로드 여부 확인. 스킬 목록에 caveman·ponytail·karpathy-guidelines 보이면 OK (`~/.agents/.skill-lock.json`의 ref가 `agent-skills.txt`와 같은지도 확인)

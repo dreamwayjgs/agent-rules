@@ -31,21 +31,16 @@ if (-not $cwd) { $cwd = (Get-Location).Path }
 $dirName = Split-Path -Leaf $cwd
 if ([string]::IsNullOrEmpty($dirName)) { $dirName = $cwd }
 
-# --- Remaining context window percentage ---
-# Prefer pre-calculated context_window fields (docs); fall back to transcript usage.
+# --- Context: used tokens / auto-compact window ---
+# Limit: settings.json modelSettings[model.id].autoCompactWindow (written by /config);
+# absent -> 400000, Claude Code's built-in default (not exposed in stdin; verified 2026-12-07).
 $ctxText = ""
-$remaining = $null
-if ($data -and $data.context_window) {
-    if ($null -ne $data.context_window.remaining_percentage) {
-        $remaining = [double]$data.context_window.remaining_percentage
-    }
-    elseif ($null -ne $data.context_window.used_percentage) {
-        $remaining = 100 - [double]$data.context_window.used_percentage
-    }
+$tokens = $null
+if ($data -and $data.context_window -and $null -ne $data.context_window.total_input_tokens) {
+    $tokens = [double]$data.context_window.total_input_tokens
 }
-if ($null -eq $remaining) {
+if ($null -eq $tokens) {
     # Fallback: compute from transcript_path jsonl (last usage-bearing message).
-    $tokens = $null
     $tp = if ($data) { $data.transcript_path } else { $null }
     if ($tp -and (Test-Path -LiteralPath $tp)) {
         try {
@@ -60,16 +55,19 @@ if ($null -eq $remaining) {
             }
         } catch {}
     }
-    if ($null -ne $tokens) {
-        $limit = 200000
-        $mid = "$($data.model.id) $($data.model.display_name)"
-        if ($mid -match '1m') { $limit = 1000000 }
-        $remaining = ($limit - $tokens) / $limit * 100
-    }
 }
-if ($null -ne $remaining) {
-    if ($remaining -lt 0) { $remaining = 0 }
-    $ctxText = "Ctx:{0:N0}%" -f $remaining
+if ($null -ne $tokens) {
+    $limit = $null
+    try {
+        $mid = $data.model.id
+        if ($mid) {
+            $settings = Get-Content -Raw -LiteralPath (Join-Path $ClaudeDir "settings.json") | ConvertFrom-Json
+            $limit = $settings.modelSettings.$mid.autoCompactWindow
+        }
+    } catch {}
+    if (-not $limit) { $limit = 400000 }
+    $fmt = { param($n) if ($n -ge 1000000) { "{0:0.0}M" -f ($n / 1000000) } else { "{0:0}K" -f ($n / 1000) } }
+    $ctxText = "Ctx:$(& $fmt $tokens)/$(& $fmt ([double]$limit))"
 }
 
 # --- Model name (first 4 chars only) ---
