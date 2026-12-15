@@ -75,7 +75,14 @@ function omps { omp --model <모델 ID> @args }
 - **새 머신의 첫 scoop 설치:** git이 없으면 `scoop install`마다 "Scoop uses Git to update itself" 안내가 나올 수 있다. 자기 업데이트만 실패하고 설치는 계속된다. `scoop install -u main/git`으로 git을 먼저 깐다.
 - **pwsh 7에서 scoop 다운로드가 느림:** 한 머신에서 기본 다운로더가 0.3MB/s였다(같은 파일이 Windows PowerShell 5.1에서는 44.7MB/s, curl은 39~46MB/s). 원인은 모르고 다른 머신에서는 빠르다. 느리면 설치할 때만 Windows PowerShell 5.1에서 scoop을 실행한다. aria2(`scoop install aria2`)를 깔면 scoop이 그것으로 받지만 속도는 재지 않았다.
 - **오래 켜 둔 터미널 서버의 PATH:** herdr 같은 서버는 시작할 때의 PATH를 새 세션에 계속 물려준다. 도구 위치를 옮긴 뒤에는 서버를 끄고(안의 세션이 모두 끊긴다) 터미널 창을 새로 열어 다시 시작한다.
-- **herdr와 한글 IME (선택):** 한글 입력 상태에서는 herdr prefix(Ctrl+B) 다음 키가 한글로 들어가 단축키가 먹지 않는다. 불편하면 AutoHotkey v2(scoop `extras/autohotkey`)로 prefix 뒤 한 키만 영문으로 바꿨다가 되돌리는 스크립트를 고려한다.
+- **herdr와 한글 IME (선택):** 한글 입력 상태에서는 herdr prefix(Ctrl+B) 다음 키가 한글로 들어가 단축키가 먹지 않는다. 불편하면 AutoHotkey v2(scoop `extras/autohotkey`)로 prefix 뒤 한 키만 영문으로 바꿨다가 되돌리는 스크립트를 고려한다. 예제는 [`herdr-ime.ahk`](herdr-ime.ahk)다(Windows Terminal에서만 동작). `~/.config/ahk/`에 복사하고, 로그인할 때 자동 실행하려면 시작프로그램에 바로가기를 만든다:
+  ```powershell
+  $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath("Startup"))\herdr-ime.lnk")
+  $s.TargetPath = "$HOME\scoop\apps\autohotkey\current\v2\AutoHotkey64.exe"
+  $s.Arguments = "`"$HOME\.config\ahk\herdr-ime.ahk`""
+  $s.Save()
+  ```
+  바로 쓰려면 만든 바로가기를 한 번 실행한다. 스크립트가 실행 중이면 `scoop update autohotkey`가 건너뛰므로, 끄고 올린 뒤 다시 실행한다.
 - **scoop git과 Claude Code:** Claude Code가 Git Bash를 못 찾으면 훅이 PowerShell로 실행돼 `Out-File: ... 'D:\dev\null'` 같은 오류가 나고 Bash 도구가 없다. 사용자 환경 변수 `CLAUDE_CODE_GIT_BASH_PATH`를 `$HOME\scoop\apps\git\current\bin\bash.exe`로 지정하고 터미널을 새로 연다.
 - **git을 옮긴 뒤 omp가 시작하지 않음:** `Custom shell path not found: C:\Program Files\Git\bin\bash.exe`가 나오면 `~/.omp/agent/config.yml`의 `shellPath`가 옛 git을 가리킨다. `<홈>\scoop\apps\git\current\bin\bash.exe`로 바꾼다.
 - **omp를 scoop으로 깐 머신:** omp 업데이터는 `~/scoop/shims/omp.exe`(shim)를 본체로 바꿔 버린다. 공식 설치본으로 옮기거나(`scoop uninstall oh-my-pi`, 설정·로그인은 `~/.omp`에 남는다) `update.auto`를 `false`로 둔다.
