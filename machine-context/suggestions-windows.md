@@ -8,13 +8,14 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 |---|---|---|---|
 | 필수 | git, nodejs-lts, gh | scoop | `scoop update <이름>` |
 | 필수 | PowerShell 7 | winget `Microsoft.PowerShell` | winget |
-| 쓰는 harness만 | Claude Code | 공식 설치본 | 자동 |
-| 쓰는 harness만 | omp | 공식 설치본 (`irm https://omp.sh/install.ps1 \| iex`) | 자동 (`omp config set update.auto true`) |
-| 쓰는 harness만 | OpenCode V2 | scoop `versions/opencode2` | 서비스를 멈춘 뒤 `scoop update opencode2` (아래 함정) |
-| 필요할 때 | uv(Python), glab(GitLab), bun, go, neovim, herdr | scoop | `scoop update <이름>` |
-| 필요할 때 | AutoHotkey v2 (herdr + 한글 IME, 아래 함정) | scoop `extras/autohotkey` | `scoop update autohotkey` |
+| 선택 (harness) | Claude Code | 공식 설치본 | 자동 |
+| 선택 (harness) | omp | 공식 설치본 (`irm https://omp.sh/install.ps1 \| iex`) | 자동 (`omp config set update.auto true`) |
+| 선택 (harness) | OpenCode V2 | scoop `versions/opencode2` | 서비스를 멈춘 뒤 `scoop update opencode2` (아래 함정) |
+| 선택 | uv(Python), glab(GitLab), bun, go, neovim, herdr | scoop | `scoop update <이름>` |
+| 선택 | AutoHotkey v2 (herdr + 한글 IME, 아래 함정) | scoop `extras/autohotkey` | `scoop update autohotkey` |
 | 시스템 앱 | Docker Desktop, Tailscale, VS Code | winget 또는 공식 설치본 | 각 앱 |
 
+- 세팅할 때 "선택"과 "시스템 앱" 항목(herdr 포함)은 목록을 보여주고 사용자가 고르게 한다. 고르지 않은 것은 깔지 않는다.
 - Claude Code와 omp도 scoop에 있지만(`main/claude-code`, `main/oh-my-pi`) 쓰지 않는다. 릴리즈가 잦은데 scoop은 그 앱이 실행 중이면 업데이트를 건너뛰므로, 세션을 자주 띄워 두는 머신에서는 계속 밀린다. 공식 설치본은 세션이 떠 있어도 스스로 올라간다. 버전을 고정하려는 머신이면 scoop이 낫다.
 - 한 도구를 두 방식으로 깔지 않는다. PATH 앞쪽 것이 실행된다.
 
@@ -40,6 +41,8 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 
 - **PATH가 오래된 값으로 남음:** 세션을 시작한 뒤 설치한 도구(gh·glab 등)는 에이전트 셸에 보이지 않는다. 없다고 판단하기 전에 PATH를 다시 읽는다.
   `$env:PATH = [Environment]::GetEnvironmentVariable('PATH','Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH','User')`
+- **새 머신의 첫 scoop 설치:** git이 없으면 `scoop install`마다 "Scoop uses Git to update itself" 안내가 나올 수 있다. 자기 업데이트만 실패하고 설치는 계속된다. `scoop install -u main/git`으로 git을 먼저 깐다.
+- **pwsh 7에서 scoop 다운로드가 느림:** 한 머신에서 기본 다운로더가 0.3MB/s였다(같은 파일이 Windows PowerShell 5.1에서는 44.7MB/s, curl은 39~46MB/s). 원인은 모르고 다른 머신에서는 빠르다. 느리면 설치할 때만 Windows PowerShell 5.1에서 scoop을 실행한다. aria2(`scoop install aria2`)를 깔면 scoop이 그것으로 받지만 속도는 재지 않았다.
 - **오래 켜 둔 터미널 서버의 PATH:** herdr 같은 서버는 시작할 때의 PATH를 새 세션에 계속 물려준다. 도구 위치를 옮긴 뒤에는 서버를 끄고(안의 세션이 모두 끊긴다) 터미널 창을 새로 열어 다시 시작한다.
 - **herdr와 한글 IME (선택):** 한글 입력 상태에서는 herdr prefix(Ctrl+B) 다음 키가 한글로 들어가 단축키가 먹지 않는다. 불편하면 AutoHotkey v2(scoop `extras/autohotkey`)로 prefix 뒤 한 키만 영문으로 바꿨다가 되돌리는 스크립트를 고려한다.
 - **scoop git과 Claude Code:** Claude Code가 Git Bash를 못 찾으면 훅이 PowerShell로 실행돼 `Out-File: ... 'D:\dev\null'` 같은 오류가 나고 Bash 도구가 없다. 사용자 환경 변수 `CLAUDE_CODE_GIT_BASH_PATH`를 `$HOME\scoop\apps\git\current\bin\bash.exe`로 지정하고 터미널을 새로 연다.
