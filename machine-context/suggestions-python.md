@@ -29,4 +29,4 @@ AI의 Python 작업에 uv를 사용하도록 안내하는 `~/.config/machine-con
 ### 함정 (Windows)
 
 - **chocolatey로 깐 Python:** chocolatey 패키지 버전(예: 3.12.0)과 실제 설치본(예: 3.12.10)이 다르면 `choco uninstall`은 파일만 지우고 MSI 등록을 남긴다. `choco uninstall`보다 설정 > 앱에서 제거하는 쪽을 먼저 쓴다.
-- **흔적 확인:** 제거 후 `HKLM\Software\Python\PythonCore\<ver>`가 남으면 uv가 `Failed to inspect Python interpreter from registry` 경고를 계속 낸다. 남은 흔적은 소유자에게 보고하고, 지울지 정한다.
+- **흔적 확인:** 제거 후 `HKLM\Software\Python\PythonCore\<ver>`가 남으면 uv가 `Failed to inspect Python interpreter from registry` 경고를 계속 낸다. 남은 흔적은 소유자에게 보고하고, 지울지 정한다. uv로 깐 Python을 `uv python uninstall` 없이 폴더째 지워도 `HKCU\Software\Python\Astral\CPython<ver>`가 남아 같은 경고가 난다.

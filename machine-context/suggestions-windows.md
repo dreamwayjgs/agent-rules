@@ -2,6 +2,22 @@
 
 Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과 셋업 중 겪은 함정이다. 그대로 복사하지 말고 그 머신에서 확인한 것만 옮긴다.
 
+## 추천 도구
+
+| 구분 | 도구 | 설치 | 업데이트 |
+|---|---|---|---|
+| 필수 | git, nodejs-lts, gh | scoop | `scoop update <이름>` |
+| 필수 | PowerShell 7 | winget `Microsoft.PowerShell` | winget |
+| 쓰는 harness만 | Claude Code | 공식 설치본 | 자동 |
+| 쓰는 harness만 | omp | 공식 설치본 (`irm https://omp.sh/install.ps1 \| iex`) | 자동 (`omp config set update.auto true`) |
+| 쓰는 harness만 | OpenCode V2 | scoop `versions/opencode2` | 서비스를 멈춘 뒤 `scoop update opencode2` (아래 함정) |
+| 필요할 때 | uv(Python), glab(GitLab), bun, go, neovim, herdr | scoop | `scoop update <이름>` |
+| 필요할 때 | AutoHotkey v2 (herdr + 한글 IME, 아래 함정) | scoop `extras/autohotkey` | `scoop update autohotkey` |
+| 시스템 앱 | Docker Desktop, Tailscale, VS Code | winget 또는 공식 설치본 | 각 앱 |
+
+- Claude Code와 omp도 scoop에 있지만(`main/claude-code`, `main/oh-my-pi`) 쓰지 않는다. 릴리즈가 잦은데 scoop은 그 앱이 실행 중이면 업데이트를 건너뛰므로, 세션을 자주 띄워 두는 머신에서는 계속 밀린다. 공식 설치본은 세션이 떠 있어도 스스로 올라간다. 버전을 고정하려는 머신이면 scoop이 낫다.
+- 한 도구를 두 방식으로 깔지 않는다. PATH 앞쪽 것이 실행된다.
+
 ## exec.md 예시
 
 ```markdown
@@ -12,6 +28,8 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 ## 패키지 관리
 
 - 패키지·의존성 관리는 scoop을 우선한다 (uv 자체는 scoop으로 설치하고, Python은 uv가 관리한다). scoop에 없는 패키지는 다른 소스를 쓰기 전에 소유자에게 묻는다.
+- scoop으로 깐 도구는 `scoop update <이름>`으로만 올린다. 자체 업데이터(`opencode upgrade`, `bun upgrade`, `uv self update`)는 쓰지 않는다. claude와 omp는 예외다: 공식 설치본이고 스스로 업데이트한다.
+- node는 scoop `nodejs-lts`다. npm 전역 패키지는 `~/scoop/persist/nodejs-lts/bin`에 있다. 메이저 버전이 바뀌면 tmt를 다시 설치한다.
 
 ## OpenCode
 
@@ -22,6 +40,12 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 
 - **PATH가 오래된 값으로 남음:** 세션을 시작한 뒤 설치한 도구(gh·glab 등)는 에이전트 셸에 보이지 않는다. 없다고 판단하기 전에 PATH를 다시 읽는다.
   `$env:PATH = [Environment]::GetEnvironmentVariable('PATH','Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH','User')`
+- **오래 켜 둔 터미널 서버의 PATH:** herdr 같은 서버는 시작할 때의 PATH를 새 세션에 계속 물려준다. 도구 위치를 옮긴 뒤에는 서버를 끄고(안의 세션이 모두 끊긴다) 터미널 창을 새로 열어 다시 시작한다.
+- **herdr와 한글 IME (선택):** 한글 입력 상태에서는 herdr prefix(Ctrl+B) 다음 키가 한글로 들어가 단축키가 먹지 않는다. 불편하면 AutoHotkey v2(scoop `extras/autohotkey`)로 prefix 뒤 한 키만 영문으로 바꿨다가 되돌리는 스크립트를 고려한다.
+- **scoop git과 Claude Code:** Claude Code가 Git Bash를 못 찾으면 훅이 PowerShell로 실행돼 `Out-File: ... 'D:\dev\null'` 같은 오류가 나고 Bash 도구가 없다. 사용자 환경 변수 `CLAUDE_CODE_GIT_BASH_PATH`를 `$HOME\scoop\apps\git\current\bin\bash.exe`로 지정하고 터미널을 새로 연다.
+- **git을 옮긴 뒤 omp가 시작하지 않음:** `Custom shell path not found: C:\Program Files\Git\bin\bash.exe`가 나오면 `~/.omp/agent/config.yml`의 `shellPath`가 옛 git을 가리킨다. `<홈>\scoop\apps\git\current\bin\bash.exe`로 바꾼다.
+- **omp를 scoop으로 깐 머신:** omp 업데이터는 `~/scoop/shims/omp.exe`(shim)를 본체로 바꿔 버린다. 공식 설치본으로 옮기거나(`scoop uninstall oh-my-pi`, 설정·로그인은 `~/.omp`에 남는다) `update.auto`를 `false`로 둔다.
+- **scoop opencode 업데이트가 막힘:** 창을 다 닫아도 백그라운드 서비스(`opencode serve --service`)가 남아 scoop이 업데이트를 건너뛴다(anomalyco/opencode#65942). `opencode service stop`으로 멈추고 올린다. `opencode upgrade`는 scoop 설치를 지원하지 않으므로 `~/.config/opencode/opencode.json`에 `"update": "disable"`을 둔다.
 - **mode만 바뀐 diff:** `git diff`가 내용 없이 `old mode 100755`/`new mode 100644`만 보이면 그 repo에 `git config core.fileMode false`를 설정한다. Git for Windows로 clone하면 기본값이 false다. WSL 등 다른 git으로 만든 checkout에서 생긴다. repo 파일의 실행 비트는 바꾸지 않는다.
 - **PATH를 영구로 고칠 때:** `[Environment]::SetEnvironmentVariable('PATH', ..., 'Machine'|'User')`는 값을 REG_SZ로 다시 쓴다. 그러면 원래 REG_EXPAND_SZ였던 PATH 안의 `%SystemRoot%` 같은 변수가 풀리지 않는다. 레지스트리에서 펼치지 않은 원래 값을 읽어 형식을 지정해 쓴다:
   `$k='HKCU:\Environment'` (시스템은 `'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'`, 관리자)
