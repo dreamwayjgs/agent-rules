@@ -58,6 +58,16 @@ function Watch {
 
 사용법은 Linux와 같다: `watch git status -s`(2초마다), `watch -n 5 git status -s`(5초마다). 파이프가 있거나 인자에 공백이 있으면 명령 전체를 따옴표로 묶는다: `watch -n 5 'git log --oneline | Select-Object -First 5'`. Ctrl+C로 끝낸다.
 
+## 선택 사항: `$PROFILE`에 vi alias 넣기
+
+pwsh에는 `vi` 명령이 없다. neovim (`scoop install neovim`)을 깐 경우 `$PROFILE`에 함수를 추가하면 `vi`로 nvim을 연다:
+
+```powershell
+function vi { nvim @args }
+```
+
+`vi 파일명`, `vi +12 파일명`처럼 인자가 그대로 넘어간다. pwsh 대화형 세션 전용이다(Git Bash 등 다른 셸에는 적용되지 않는다).
+
 ## 선택 사항: `$PROFILE`에 모델 단축 함수 넣기
 
 자주 쓰는 모델을 짧은 이름으로 띄우는 함수도 `$PROFILE`에 둘 수 있다. omp 예:
