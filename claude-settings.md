@@ -72,7 +72,7 @@ cp statusline.sh ~/.claude/statusline.sh
 
 세그먼트: `[caveman 배지] | 모델 | 디렉토리 | 컨텍스트 | 레이트리밋`
 
-- 컨텍스트 표시는 두 스크립트가 다르다. `statusline.sh`는 잔여 %(`Ctx:72%`), `statusline.ps1`은 사용량/자동 압축 한도(`Ctx:112K/400K`)다. 한도는 `settings.json`의 `modelSettings[<모델 ID>].autoCompactWindow`(`/config`가 기록)이고, 없으면 400K로 본다.
+- 컨텍스트 표시는 두 스크립트 모두 사용량/자동 압축 한도(`Ctx:112K/400K`)다. 한도는 `settings.json`의 `modelSettings[<모델 ID>].autoCompactWindow`(`/config`가 기록)이고, 없으면 400K로 본다.
 - caveman 배지는 `~/.claude/hooks/caveman-statusline.sh` 존재 시에만 표시 (caveman 설치가 만들어줌 — 없으면 자동 생략, 에러 아님)
 - 의존: `jq`, `awk`. Synology 등에서 jq 없으면 사용자에게 알릴 것.
 
