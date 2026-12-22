@@ -14,7 +14,7 @@
 | `claude-settings.md` | 이 가이드 |
 | `settings.json.example` | `~/.claude/settings.json` 참고본 (플레이스홀더 포함) |
 | `statusline.sh` | 상태줄 스크립트 (Linux/macOS/WSL) — `~/.claude/statusline.sh`로 복사 |
-| `statusline.ps1` | 상태줄 스크립트 (Windows PowerShell 버전, 컨텍스트 표시만 다름. §2) |
+| `statusline.ps1` | 상태줄 스크립트 (Windows PowerShell 버전, 동일 기능) |
 | `install-skills.sh` | `agent-skills.txt`의 스킬을 `~/.agents/skills/`에 설치 |
 | `install-skills.ps1` | `pwsh` 7용 동일 스크립트 (Windows PowerShell 5 미지원) |
 | `templates/project-rules.md` | 프로젝트 `CLAUDE.md`·`AGENTS.md`에 동일하게 복사할 공통 router |

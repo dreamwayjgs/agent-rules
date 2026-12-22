@@ -70,9 +70,12 @@ if ($null -ne $tokens) {
     $ctxText = "Ctx:$(& $fmt $tokens)/$(& $fmt ([double]$limit))"
 }
 
-# --- Model name (first 4 chars only) ---
+# --- Model name (first 3 + last 3 chars: "Opus 5.6" -> "Opu5.6") ---
 $modelName = if ($data -and $data.model -and $data.model.display_name) { $data.model.display_name } else { $null }
-if ($modelName) { $modelName = $modelName.Substring(0, [Math]::Min(4, $modelName.Length)) }
+if ($modelName) {
+    $modelName = $modelName -replace ' \(.*$', ''  # drop suffix like " (1M context)"
+    if ($modelName.Length -gt 6) { $modelName = $modelName.Substring(0, 3) + $modelName.Substring($modelName.Length - 3) }
+}
 
 # --- Rate limit usage (Pro/Max only; absent otherwise) ---
 $rlText = ""
