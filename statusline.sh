@@ -1,6 +1,6 @@
 #!/bin/bash
 # statusLine for Claude Code — bash+jq port of statusline.ps1
-# Segments: [caveman badge] | model | dir | Ctx:N%
+# Segments: [caveman badge] | model | dir | Ctx:<used>/<limit>
 # Registered in settings.json:
 #   "statusLine": { "type": "command", "command": "bash /path/to/statusline.sh" }
 
@@ -28,43 +28,40 @@ cwd="$(j '.workspace.current_dir // .cwd // empty')"
 dir_name="$(basename "$cwd")"
 [ -z "$dir_name" ] && dir_name="$cwd"
 
-# --- Remaining context window percentage ---
-# Prefer pre-calculated context_window fields; fall back to transcript usage.
-remaining=""
-rp="$(j '.context_window.remaining_percentage // empty')"
-up="$(j '.context_window.used_percentage // empty')"
-if [ -n "$rp" ]; then
-  remaining="$rp"
-elif [ -n "$up" ]; then
-  remaining="$(awk -v u="$up" 'BEGIN{print 100-u}')"
-fi
+# --- Context usage: used tokens / auto-compact window ---
+# The stdin JSON has no auto-compact window field (context_window_size is the
+# model max, e.g. 1M). Read modelSettings[<model.id>].autoCompactWindow (written
+# by /config); when absent, Claude Code's built-in default is 400000.
+CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+mid="$(j '.model.id // empty')"
+CTX_LIMIT=""
+[ -n "$mid" ] && [ -f "$CFG" ] && CTX_LIMIT="$(jq -r --arg m "$mid" '.modelSettings[$m].autoCompactWindow // empty' "$CFG" 2>/dev/null)"
+[ -z "$CTX_LIMIT" ] && CTX_LIMIT=400000
 
-if [ -z "$remaining" ]; then
+tokens="$(j '.context_window.total_input_tokens // empty')"
+if [ -z "$tokens" ]; then
   # Fallback: compute from transcript_path jsonl (last usage-bearing message).
   tp="$(j '.transcript_path // empty')"
-  tokens=""
   if [ -n "$tp" ] && [ -f "$tp" ]; then
     tokens="$(tail -n 400 "$tp" 2>/dev/null | jq -rs '
       [ .[] | .message.usage | select(.input_tokens != null)
         | (.input_tokens + (.cache_read_input_tokens // 0) + (.cache_creation_input_tokens // 0)) ]
       | last // empty' 2>/dev/null)"
   fi
-  if [ -n "$tokens" ]; then
-    limit=200000
-    mid="$(j '.model.id // empty') $(j '.model.display_name // empty')"
-    case "$mid" in *1m*) limit=1000000 ;; esac
-    remaining="$(awk -v t="$tokens" -v l="$limit" 'BEGIN{print (l-t)/l*100}')"
-  fi
 fi
+
+# 70718 -> 71K, 1234567 -> 1.2M
+fmt_tok() { awk -v n="$1" 'BEGIN{ if(n>=1000000) printf "%.1fM", n/1000000; else printf "%.0fK", n/1000 }'; }
 
 ctx_text=""
-if [ -n "$remaining" ]; then
-  ctx_text="$(awk -v r="$remaining" 'BEGIN{ if(r<0)r=0; printf "Ctx:%.0f%%", r}')"
+if [ -n "$tokens" ]; then
+  ctx_text="Ctx:$(fmt_tok "$tokens")/$(fmt_tok "$CTX_LIMIT")"
 fi
 
-# --- Model name (first 4 chars only) ---
+# --- Model name (first 3 + last 3 chars: "Opus 5.6" -> "Opu5.6") ---
 model_name="$(j '.model.display_name // empty')"
-model_name="${model_name:0:4}"
+model_name="${model_name%% (*}"  # drop suffix like " (1M context)"
+[ "${#model_name}" -gt 6 ] && model_name="${model_name:0:3}${model_name: -3}"
 
 # --- Rate limit usage (Pro/Max only; absent otherwise) ---
 rl_five_pct="$(j '.rate_limits.five_hour.used_percentage // empty')"
