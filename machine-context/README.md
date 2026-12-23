@@ -36,7 +36,32 @@ harness 전역 지침은 배포하지 않습니다(2026-12-10~). 두 파일을 �
 
 ## `local.md`
 
-세션 간 협업 규칙(관리자 위치, 소통 경로, agent-hub 등록), harness 계정 구분, dev-base 위치와 기록(마지막 UPDATE, 시험 중인 브랜치 등)을 둡니다.
+세션 간 협업 규칙(관리자 위치, 소통 경로, postie 등록), harness 계정 구분, dev-base 위치와 기록(마지막 UPDATE, 시험 중인 브랜치 등)을 둡니다.
+
+예시 (`<...>`는 그 머신의 값으로 바꾸고, 쓰지 않는 항목은 뺍니다):
+
+```markdown
+# 이 머신 (<머신 별칭>)
+
+## dev-base 기록
+
+- dev-base 위치: `<dev-base 절대 경로>`
+- 마지막 UPDATE: <날짜> — 즉시 게이트 PASS, 행동 검증 NOT RUN (dev-base <해시>, agent-rules <해시>, three-man-team <해시>, tmt-cli <해시>)
+
+## 대상 프로젝트
+
+- <프로젝트>: `<절대 경로>`
+
+## 세션 간 협업
+
+- postie 등록: `mcp__postie__*` 도구가 있으면 새 세션(`/clear`·`/new` 포함)의 첫 턴에 작업보다 먼저 `register(<이름>)`을 한다. 응답에 `Required next step`이 있으면 같은 턴에 끝내고, 이어서 `inbox`를 한 번 확인한다.
+  - 이름: 헤드풀 앨리스 `alice`, 오즈 `oz`
+
+## harness 계정
+
+- Claude Code: <회사|개인> 계정, 구독
+- opencode의 OpenAI: <회사|개인> 계정, <구독|API key 과금>
+```
 
 ## 설정·이전
 

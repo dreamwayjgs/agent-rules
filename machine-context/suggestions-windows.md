@@ -32,7 +32,13 @@ Windows 머신의 `~/.config/machine-context/exec.md`에 넣을 만한 항목과
 - 패키지·의존성 관리는 scoop을 우선한다 (uv 자체는 scoop으로 설치하고, Python은 uv가 관리한다). scoop에 없는 패키지는 다른 소스를 쓰기 전에 소유자에게 묻는다.
 - scoop으로 깐 도구는 `scoop update <이름>`으로만 올린다. 자체 업데이터(`opencode upgrade`, `bun upgrade`, `uv self update`)는 쓰지 않는다. claude와 omp는 예외다: 공식 설치본이고 스스로 업데이트한다.
 - node는 scoop `nodejs-lts`다. npm 전역 패키지는 `~/scoop/persist/nodejs-lts/bin`에 있다. 메이저 버전이 바뀌면 tmt를 다시 설치한다.
+```
 
+## local.md 예시
+
+실행 제약이 아닌 머신 기록은 `local.md`에 둔다(구분 기준은 [`README.md`](README.md)).
+
+```markdown
 ## OpenCode
 
 - OpenCode TUI 탭은 off다 (`~/.config/opencode/cli.json`, build가 건드리지 않으므로 수동 유지).
