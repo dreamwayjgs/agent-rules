@@ -1,5 +1,7 @@
 # Machine context
 
+TS 헤드풀 v3.2 시험판은 dev-base `prompts/machine-context.md`로 정리한다. `templates/project-rules-v3.2.md`의 Local execution policy가 읽기 책임을 맡는다. 이전 Session Start 문구 유무로 판본을 판단하지 않는다. 아래 예시는 이 머신에 확인된 사실만 골라 쓰며 다른 머신의 계정·주소·권한을 가져오지 않는다.
+
 머신마다 다른 맥락은 레포 밖 `~/.config/machine-context/`에 두 파일로 기록합니다. 둘 다 선택 사항이고 형식은 자유입니다. Windows에서도 `~`는 현재 사용자의 `$HOME`입니다. 비밀값은 넣지 마세요.
 
 | 파일 | 담는 것 | 읽는 세션 |
